@@ -1,12 +1,15 @@
-import 'package:flutter_demo/api/presentation/screens/api_screen.dart';
-import 'package:flutter_demo/demo/home_screen.dart';
-import 'package:flutter_demo/demo/slider_screen.dart';
-import 'package:flutter_demo/fav/fav_screen.dart';
-import 'package:flutter_demo/future/future_screen.dart';
-import 'package:flutter_demo/riverpod_adv/features/movies/presentation/screens/movies_screen.dart';
-import 'package:flutter_demo/riverpod_adv/riv_tutorial_screen.dart';
-import 'package:flutter_demo/streams/stream_screen.dart';
-import 'package:flutter_demo/todo/todo_screen.dart';
+import 'package:flutter_demo/features/api/presentation/screens/api_screen.dart';
+import 'package:flutter_demo/features/calling/presentation/screens/calling_screen.dart';
+import 'package:flutter_demo/features/demo/home_screen.dart';
+import 'package:flutter_demo/features/demo/slider_screen.dart';
+import 'package:flutter_demo/features/fav/fav_screen.dart';
+import 'package:flutter_demo/features/future/future_screen.dart';
+import 'package:flutter_demo/features/rive/presentation/screens/rive_animation_screen.dart';
+import 'package:flutter_demo/features/riverpod_adv/features/movies/presentation/screens/movies_screen.dart';
+import 'package:flutter_demo/features/riverpod_adv/riv_tutorial_screen.dart';
+import 'package:flutter_demo/features/services/background_foreground/services_screen.dart';
+import 'package:flutter_demo/features/streams/stream_screen.dart';
+import 'package:flutter_demo/features/todo/todo_screen.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -21,5 +24,8 @@ final routerProvider = Provider((ref) {
     GoRoute(path: "/api", builder: (context, state) => const ApiScreen()),
     GoRoute(path: "/family_provider", builder: (context, state) => const RivTutorialScreen()),
     GoRoute(path: "/movies", builder: (context, state) => const MoviesScreen()),
+    GoRoute(path: "/services", builder: (context, state) => const ServicesScreen()),
+    GoRoute(path: "/rive", builder: (context, state) => const RiveAnimationScreen()),
+    GoRoute(path: "/calling", builder: (context, state) => const CallingScreen()),
   ]);
 });

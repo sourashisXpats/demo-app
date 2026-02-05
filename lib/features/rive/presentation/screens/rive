@@ -1,0 +1,273 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_demo/gen/assets.gen.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:rive/rive.dart';
+
+// ============================================================================
+// RIVERPOD-BASED IMPLEMENTATION (Best Practice Approach)
+// ============================================================================
+
+/// Provider for loading the Rive file asynchronously
+/// This uses FutureProvider for async loading with proper error handling
+final riveFileProvider = FutureProvider.autoDispose<File>((ref) async {
+  final file = await File.asset(Assets.skills, riveFactory: Factory.rive);
+
+  // Ensure proper disposal when provider is disposed
+  ref.onDispose(() {
+    file?.dispose();
+  });
+
+  if (file == null) {
+    throw Exception('Failed to load Rive file');
+  }
+
+  return file;
+});
+
+/// Provider for the Rive widget controller
+/// This depends on the riveFileProvider and creates the controller once the file is loaded
+final riveControllerProvider =
+    Provider.autoDispose<RiveWidgetController?>((ref) {
+  final riveFileAsync = ref.watch(riveFileProvider);
+
+  return riveFileAsync.when(
+    data: (file) {
+      final controller = RiveWidgetController(file);
+
+      // Ensure proper disposal when provider is disposed
+      ref.onDispose(() {
+        controller.dispose();
+      });
+
+      return controller;
+    },
+    loading: () => null,
+    error: (_, __) => null,
+  );
+});
+
+/// Provider for the number input that controls the animation level
+/// This depends on the controller and extracts the 'Level' number input
+final levelInputProvider = Provider.autoDispose<NumberInput?>((ref) {
+  final controller = ref.watch(riveControllerProvider);
+
+  if (controller == null) return null;
+
+  final numberInput = controller.stateMachine.number('Level', path: null);
+
+  // Ensure proper disposal when provider is disposed
+  ref.onDispose(() {
+    numberInput?.dispose();
+  });
+
+  return numberInput;
+});
+
+/// State notifier for managing the current level
+/// This provides a clean API for changing levels
+class LevelNotifier extends StateNotifier<int> {
+  LevelNotifier(this.ref) : super(0);
+
+  final Ref ref;
+
+  void setLevel(int level) {
+    state = level;
+    final numberInput = ref.read(levelInputProvider);
+    numberInput?.value = level.toDouble();
+  }
+}
+
+/// Provider for the level notifier
+final levelNotifierProvider =
+    StateNotifierProvider.autoDispose<LevelNotifier, int>((ref) {
+  return LevelNotifier(ref);
+});
+
+// ============================================================================
+// WIDGET IMPLEMENTATION USING RIVERPOD
+// ============================================================================
+
+class RiveAnimationScreen extends ConsumerWidget {
+  const RiveAnimationScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final riveFileAsync = ref.watch(riveFileProvider);
+    final controller = ref.watch(riveControllerProvider);
+    final currentLevel = ref.watch(levelNotifierProvider);
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Rive Animation - Riverpod'),
+      ),
+      body: riveFileAsync.when(
+        data: (file) {
+          if (controller == null) {
+            return const Center(
+              child: Text('Initializing controller...'),
+            );
+          }
+
+          return Center(
+            child: Stack(
+              children: [
+                Positioned.fill(
+                  child: RiveWidget(controller: controller),
+                ),
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  bottom: 32,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      ElevatedButton(
+                        onPressed: () {
+                          ref.read(levelNotifierProvider.notifier).setLevel(0);
+                        },
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: currentLevel == 0
+                              ? Theme.of(context).primaryColor
+                              : null,
+                        ),
+                        child: const Text("Step 1"),
+                      ),
+                      ElevatedButton(
+                        onPressed: () {
+                          ref.read(levelNotifierProvider.notifier).setLevel(1);
+                        },
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: currentLevel == 1
+                              ? Theme.of(context).primaryColor
+                              : null,
+                        ),
+                        child: const Text("Step 2"),
+                      ),
+                      ElevatedButton(
+                        onPressed: () {
+                          ref.read(levelNotifierProvider.notifier).setLevel(2);
+                        },
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: currentLevel == 2
+                              ? Theme.of(context).primaryColor
+                              : null,
+                        ),
+                        child: const Text("Step 3"),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          );
+        },
+        loading: () => const Center(
+          child: CircularProgressIndicator(),
+        ),
+        error: (error, stack) => Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const Icon(Icons.error_outline, size: 48, color: Colors.red),
+              const SizedBox(height: 16),
+              Text(
+                'Error loading animation',
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
+              const SizedBox(height: 8),
+              Text(
+                error.toString(),
+                style: Theme.of(context).textTheme.bodySmall,
+                textAlign: TextAlign.center,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// ============================================================================
+// OLD STATEFUL IMPLEMENTATION (COMMENTED OUT FOR REFERENCE)
+// ============================================================================
+
+/*
+/// Old StatefulWidget implementation using setState
+/// This approach is kept for reference but commented out
+class RiveAnimationScreenOld extends StatefulHookConsumerWidget {
+  const RiveAnimationScreenOld({super.key});
+
+  @override
+  ConsumerState<RiveAnimationScreenOld> createState() =>
+      _RiveAnimationScreenOldState();
+}
+
+class _RiveAnimationScreenOldState extends ConsumerState<RiveAnimationScreenOld> {
+  File? _riveFile;
+  RiveWidgetController? _riveWidgetController;
+  NumberInput? _numberInput;
+
+  Future<void> _loadRiveFile() async {
+    _riveFile = await File.asset(Assets.skills, riveFactory: Factory.rive);
+    _riveWidgetController = RiveWidgetController(_riveFile!);
+    _numberInput =
+        _riveWidgetController?.stateMachine.number('Level', path: null);
+    setState(() {}); // Triggers rebuild after loading
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _loadRiveFile(); // Load file when widget initializes
+  }
+
+  @override
+  void dispose() {
+    // Clean up resources to prevent memory leaks
+    _riveWidgetController?.dispose();
+    _numberInput?.dispose();
+    _riveFile?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+        appBar: AppBar(),
+        body: Center(
+          child: Stack(
+            children: [
+              Positioned.fill(
+                  child: RiveWidget(controller: _riveWidgetController!)),
+              Positioned.fill(
+                  bottom: 32,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      ElevatedButton(
+                          onPressed: () {
+                            _numberInput?.value = 0; // Directly mutate state
+                          },
+                          child: Text("Step 1")),
+                      ElevatedButton(
+                          onPressed: () {
+                            _numberInput?.value = 1; // Directly mutate state
+                          },
+                          child: Text("Step 2")),
+                      ElevatedButton(
+                          onPressed: () {
+                            _numberInput?.value = 2; // Directly mutate state
+                          },
+                          child: Text("Step 3")),
+                    ],
+                  ))
+            ],
+          ),
+        ));
+  }
+}
+*/
+
