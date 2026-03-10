@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_animator/flutter_animator.dart';
+import 'package:flutter_demo/utils/flutter_animator_compat.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+
+import '../../extensions/padding_extension.dart';
 
 final cntr = StateProvider<int>((ref) {
   return 0;
@@ -149,26 +151,30 @@ class MyHomePage extends ConsumerWidget {
                 const SizedBox(
                   height: 16,
                 ),
+
                 FadeInDown(
                   child: ElevatedButton(
-                      onPressed: () {
-                        context.push("/rive");
-                      },
-                      child: Text("Rive Animation")),
+                      onPressed: () async =>
+                          await _openAnimationListDialog(context: context),
+                      child: Text("Animations")),
                 ),
+
+                // --- UIs for testing ---
                 const SizedBox(
-                  height: 16,
+                  height: 32,
                 ),
                 FadeInDown(
-                  child: ElevatedButton(
-                      onPressed: () {
-                        context.push("/calling");
-                      },
-                      child: Text("Calling Screen")),
-                ),
-                const SizedBox(
-                  height: 16,
-                ),
+                    child: ElevatedButton(
+                        onPressed: () async => await _openDialog(
+                            context: context,
+                            title: "Uis",
+                            content: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              crossAxisAlignment: CrossAxisAlignment.center,
+                              children: _listOfUIs(context),
+                            )),
+                        child: Text("UIs")))
               ],
             ).paddingAll(val: 16),
           ),
@@ -202,11 +208,68 @@ class MyHomePage extends ConsumerWidget {
   }
 }
 
-extension PaddingExtension on Widget {
-  Widget paddingAll({required double val}) {
-    return Padding(
-      padding: EdgeInsets.all(val),
-      child: this,
+List<Widget> _listOfUIs(BuildContext context) => <Widget>[
+      FadeInDown(
+        child: ElevatedButton(
+            onPressed: () {
+              context.push("/calling");
+            },
+            child: Text("Calling Screen")),
+      ),
+      const SizedBox(
+        height: 16,
+      ),
+      FadeInDown(
+          child: ElevatedButton(
+              onPressed: () {
+                context.push("/projects");
+              },
+              child: Text("New UIs")))
+    ];
+
+Future<void> _openDialog({
+  required BuildContext context,
+  required String title,
+  required Widget content,
+}) async =>
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(title),
+        content: content,
+      ),
     );
-  }
-}
+
+Future<void> _openAnimationListDialog({
+  required BuildContext context,
+}) async =>
+    showDialog<void>(
+        context: context,
+        builder: (context) {
+          return AlertDialog(
+            title: const Text('Animation List'),
+            content: SingleChildScrollView(
+              child: Column(
+                children: [
+                  const SizedBox(
+                    height: 16,
+                  ),
+                  FadeInDown(
+                    child: ElevatedButton(
+                        onPressed: () {
+                          context.push("/rive");
+                        },
+                        child: Text("Rive Animation")),
+                  ),
+                  FadeInDown(
+                    child: ElevatedButton(
+                        onPressed: () {
+                          context.push("/hourglass_animation");
+                        },
+                        child: const Text("Hourglass Loading")),
+                  ),
+                ],
+              ),
+            ),
+          );
+        });

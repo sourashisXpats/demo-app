@@ -6,6 +6,7 @@ list(APPEND FLUTTER_PLUGIN_LIST
   connectivity_plus
   permission_handler_windows
   rive_native
+  sqlite3_flutter_libs
   url_launcher_windows
 )
 

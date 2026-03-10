@@ -17,7 +17,7 @@ class _RiveAnimationScreenState extends ConsumerState<RiveAnimationScreen> {
   NumberInput? _numberInput;
 
   Future<void> _loadRiveFile() async {
-    _riveFile = await File.asset(Assets.skills, riveFactory: Factory.rive);
+    _riveFile = await File.asset(Assets.animations.skills, riveFactory: Factory.rive);
     _riveWidgetController = RiveWidgetController(_riveFile!);
     _numberInput =
         _riveWidgetController?.stateMachine.number('Level', path: null);

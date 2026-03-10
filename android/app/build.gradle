@@ -47,3 +47,24 @@ flutter {
 dependencies {
     coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.4'
 }
+
+// Fix for rive_native 'dart: not found' error.
+// The rive_native plugin's runRiveNativeSetup task calls `sh -c "dart run ..."`,
+// but Gradle's sh does not inherit the user PATH that contains the Flutter/Dart SDK.
+// We locate dart from FLUTTER_ROOT env var or the Flutter SDK path and inject it into PATH.
+afterEvaluate {
+    def flutterSdkPath = System.getenv("FLUTTER_ROOT") ?: "/opt/flutter"
+    // flutter/bin contains the 'dart' wrapper script
+    def flutterBinPath = flutterSdkPath + "/bin"
+
+    rootProject.subprojects { subproject ->
+        subproject.tasks.withType(Exec).configureEach { task ->
+            if (task.name == "runRiveNativeSetup") {
+                def currentPath = System.getenv("PATH") ?: ""
+                task.environment("PATH", flutterBinPath + File.pathSeparator + currentPath)
+                logger.lifecycle("rive_native: Injected Flutter bin into PATH for task: ${task.name}")
+            }
+        }
+    }
+}
+
