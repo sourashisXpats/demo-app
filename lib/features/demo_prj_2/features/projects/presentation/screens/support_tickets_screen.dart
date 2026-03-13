@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_demo/extensions/padding_extension.dart';
 import 'package:flutter_demo/features/demo_prj_2/config/colors.dart';
 import 'package:flutter_demo/features/demo_prj_2/config/animations.dart';
+import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 import '../widgets/demo_app_bar.dart';
@@ -39,7 +40,10 @@ class _SupportTicketsScreenState extends ConsumerState<SupportTicketsScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // add new support ticket
-            addNewSupportTicketButton(context, onTap: () {}).fadeInDown(),
+            addNewSupportTicketButton(context, onTap: () {
+              debugPrint("add new support ticket tapped");
+              context.push('/create_support_ticket');
+            }).fadeInDown(),
             const SizedBox(height: 24),
 
             // stats row

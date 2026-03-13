@@ -222,7 +222,7 @@ List<Widget> _listOfUIs(BuildContext context) => <Widget>[
       FadeInDown(
           child: ElevatedButton(
               onPressed: () {
-                context.push("/projects");
+                context.push("/main");
               },
               child: Text("New UIs")))
     ];

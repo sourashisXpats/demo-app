@@ -2,6 +2,7 @@ import 'package:flutter_demo/features/animations/loading/hourglass_loading_scree
 import 'package:flutter_demo/features/api/presentation/screens/api_screen.dart';
 import 'package:flutter_demo/features/demo/home_screen.dart';
 import 'package:flutter_demo/features/demo/slider_screen.dart';
+import 'package:flutter_demo/features/demo_prj_2/features/projects/presentation/screens/create_new_support_ticket_screen.dart';
 import 'package:flutter_demo/features/fav/fav_screen.dart';
 import 'package:flutter_demo/features/future/future_screen.dart';
 import 'package:flutter_demo/features/riverpod_adv/features/movies/presentation/screens/movies_screen.dart';
@@ -38,5 +39,6 @@ final routerProvider = Provider((ref) {
     GoRoute(path: "/project_invoice", builder: (context, state) => const ProjectInvoiceScreen()),
     GoRoute(path: "/support_tickets", builder: (context, state) => const SupportTicketsScreen()),
     GoRoute(path: "/main", builder: (context, state) => const MainScreen()),
+    GoRoute(path: "/create_support_ticket", builder: (context, state) => const CreateNewSupportTicketScreen()),
   ]);
 });

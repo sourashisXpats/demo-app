@@ -66,7 +66,7 @@ class _ProjectsScreenState extends ConsumerState<ProjectsScreen> {
           children: [
             // greeting
             const GreetingSection(
-              greeting: "Good morning, Alex 👋",
+              greeting: "Good morning, Alex",
               subtext: "Here's your overview",
             ).fadeInDown(),
             const SizedBox(height: 20),

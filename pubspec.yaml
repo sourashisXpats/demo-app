@@ -16,8 +16,6 @@ dependencies:
   
   flutter_hooks: ^0.21.3+1
   hooks_riverpod: any
-  # Pin retrofit to 4.9.0 so generator (retrofit_generator 9.7.0) sees the expected Parser enum
-  # and avoids the newly added Parser.DartMappable introduced in later 4.9.x releases.
   retrofit: 4.9.0
   dio: ^5.9.0
   freezed_annotation: ^3.1.0
@@ -28,8 +26,6 @@ dependencies:
   flutter_animate: ^4.5.0
   flutter_background_service: ^5.1.0
   permission_handler: ^12.0.1
-  # Use a recent android_intent_plus which includes the Android namespace in its
-  # plugin build files (required by newer Android Gradle Plugin versions).
   android_intent_plus: ^6.0.0
   flutter_local_notifications: ^20.0.0
   flutter_background_service_android: ^6.3.1
@@ -40,13 +36,15 @@ dependencies:
   url_launcher: ^6.3.2
   lottie: ^3.3.2
   cached_network_image: ^3.4.1
-  # Use drift 2.28.0 so drift_dev doesn't require source_gen >=3 which conflicts with riverpod_generator 2.x
   drift: ^2.28.0
   path_provider: ^2.1.5
   sqlite3_flutter_libs: ^0.5.18
   path: ^1.8.3
   fpdart: ^1.2.0
   flutter_bloc: ^9.1.1
+  vector_graphics: ^1.1.20
+  flutter_svg: ^2.2.4
+  flutter_quill: ^11.5.0
 
 dev_dependencies:
   flutter_test:
@@ -57,11 +55,8 @@ dev_dependencies:
   freezed: ^3.0.6
   build_runner: ^2.4.15
   flutter_gen_runner: ^5.7.0
-  # Use retrofit_generator 9.x to stay compatible with source_gen used by riverpod_generator 2.x
   retrofit_generator: ^9.7.0
-  # Use riverpod_generator 2.x which depends on build ^2 and is compatible with riverpod_annotation 2.6.1
-  riverpod_generator: ^2.6.5 # Code generation for riverpod
-  # Pin to drift_dev 2.28.0 specifically so it remains compatible with source_gen/build required by riverpod_generator 2.x
+  riverpod_generator: ^2.6.5
   drift_dev: ^2.28.0
 
 flutter_gen:
@@ -80,6 +75,7 @@ flutter:
   assets:
     - assets/
     - assets/animations/
+    - assets/icons/
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images
